@@ -80,6 +80,168 @@ config_file = /etc/glance/glance-registry-paste.ini
 # as 'keystone'.
 flavor=keystone
 
+4. manage glance images
+root@controller:~# export OS_TENANT_NAME=cookbook
+root@controller:~# export OS_USERNAME=admin
+root@controller:~# export OS_PASSWORD=openstack
+root@controller:~# export OS_AUTH_URL=http://172.16.0.200:5000/v2.0
+root@controller:~# export OS_NO_CACHE=1
+
+wget http://uec-images.ubuntu.com/precise/current/precise-server-cloudimg-amd64-disk1.img
+
+root@controller:~# glance image-create --name 'Ubuntu 12.04 x86_64 Server' --disk-format=qcow2 --container-format=bare --public < precise-server-cloudimg-amd64-disk1.img
++------------------+--------------------------------------+
+| Property         | Value                                |
++------------------+--------------------------------------+
+| checksum         | 477e34118602186713ee532c9c3b613d     |
+| container_format | bare                                 |
+| created_at       | 2016-03-16T11:26:15                  |
+| deleted          | False                                |
+| deleted_at       | None                                 |
+| disk_format      | qcow2                                |
+| id               | 42efea80-ce86-4a39-b25d-f4c2b2c4c2f5 |
+| is_public        | True                                 |
+| min_disk         | 0                                    |
+| min_ram          | 0                                    |
+| name             | Ubuntu 12.04 x86_64 Server           |
+| owner            | None                                 |
+| protected        | False                                |
+| size             | 263913984                            |
+| status           | active                               |
+| updated_at       | 2016-03-16T11:26:17                  |
++------------------+--------------------------------------+
+
+root@controller:~# glance image-list
++--------------------------------------+----------------------------+-------------+------------------+-----------+--------+
+| ID                                   | Name                       | Disk Format | Container Format | Size      | Status |
++--------------------------------------+----------------------------+-------------+------------------+-----------+--------+
+| 42efea80-ce86-4a39-b25d-f4c2b2c4c2f5 | Ubuntu 12.04 x86_64 Server | qcow2       | bare             | 263913984 | active |
++--------------------------------------+----------------------------+-------------+------------------+-----------+--------+
+root@controller:~# glance image-show 42efea80-ce86-4a39-b25d-f4c2b2c4c2f5
++------------------+--------------------------------------+
+| Property         | Value                                |
++------------------+--------------------------------------+
+| checksum         | 477e34118602186713ee532c9c3b613d     |
+| container_format | bare                                 |
+| created_at       | 2016-03-16T11:26:15                  |
+| deleted          | False                                |
+| disk_format      | qcow2                                |
+| id               | 42efea80-ce86-4a39-b25d-f4c2b2c4c2f5 |
+| is_public        | True                                 |
+| min_disk         | 0                                    |
+| min_ram          | 0                                    |
+| name             | Ubuntu 12.04 x86_64 Server           |
+| protected        | False                                |
+| size             | 263913984                            |
+| status           | active                               |
+| updated_at       | 2016-03-16T11:26:17                  |
++------------------+--------------------------------------+
+
+glance image-delete IMAGE_ID
+glance image-list
+
+root@controller:~# glance image-update 42efea80-ce86-4a39-b25d-f4c2b2c4c2f5 --is-public True
++------------------+--------------------------------------+
+| Property         | Value                                |
++------------------+--------------------------------------+
+| checksum         | 477e34118602186713ee532c9c3b613d     |
+| container_format | bare                                 |
+| created_at       | 2016-03-16T11:26:15                  |
+| deleted          | False                                |
+| deleted_at       | None                                 |
+| disk_format      | qcow2                                |
+| id               | 42efea80-ce86-4a39-b25d-f4c2b2c4c2f5 |
+| is_public        | True                                 |
+| min_disk         | 0                                    |
+| min_ram          | 0                                    |
+| name             | Ubuntu 12.04 x86_64 Server           |
+| owner            | None                                 |
+| protected        | False                                |
+| size             | 263913984                            |
+| status           | active                               |
+| updated_at       | 2016-03-16T11:31:45                  |
++------------------+--------------------------------------+
+
+Register remote storage images
+root@controller:~# export OS_TENANT_NAME=cookbook
+root@controller:~# export OS_USERNAME=admin
+root@controller:~# export OS_PASSWORD=openstack
+root@controller:~# export OS_AUTH_URL=http://172.16.0.200:5000/v2.0
+root@controller:~# export OS_NO_CACHE=1
+
+root@controller:~# glance image-create --name 'Ubuntu 12.04 x86_64 Server' --disk-format=qcow2 --container-format=bare --public --location  http://webserver/precise-server-cloudimg-amd64-disk1.img
++------------------+--------------------------------------+
+| Property         | Value                                |
++------------------+--------------------------------------+
+| checksum         | None                                 |
+| container_format | bare                                 |
+| created_at       | 2016-03-16T11:40:10                  |
+| deleted          | False                                |
+| deleted_at       | None                                 |
+| disk_format      | qcow2                                |
+| id               | 4ad17222-747e-4445-a9d9-734f1cb3d0c9 |
+| is_public        | True                                 |
+| min_disk         | 0                                    |
+| min_ram          | 0                                    |
+| name             | Ubuntu 12.04 x86_64 Server           |
+| owner            | None                                 |
+| protected        | False                                |
+| size             | 0                                    |
+| status           | active                               |
+| updated_at       | 2016-03-16T11:40:10                  |
++------------------+--------------------------------------+
+
+6. share images between tenants
+
+root@controller:~# keystone tenant-list
++----------------------------------+----------+---------+
+|                id                |   name   | enabled |
++----------------------------------+----------+---------+
+| 898d6c8076bf445ea32e2ab881a6a951 |  admin   |   True  |
+| 8791c6f5b97f4d268559d18cfc1d1b5c | cookbook |   True  |
+| 1f0d5094bf15427f9d4cdfb3bf78fa9a | service  |   True  |
++----------------------------------+----------+---------+
+root@controller:~# glance image-list
++--------------------------------------+----------------------------+-------------+------------------+-----------+--------+
+| ID                                   | Name                       | Disk Format | Container Format | Size      | Status |
++--------------------------------------+----------------------------+-------------+------------------+-----------+--------+
+| 42efea80-ce86-4a39-b25d-f4c2b2c4c2f5 | Ubuntu 12.04 x86_64 Server | qcow2       | bare             | 263913984 | active |
+| 4ad17222-747e-4445-a9d9-734f1cb3d0c9 | Ubuntu 12.04 x86_64 Server | qcow2       | bare             |           | active |
++--------------------------------------+----------------------------+-------------+------------------+-----------+--------+
+
+glance member-create 42efea80-ce86-4a39-b25d-f4c2b2c4c2f5 8791c6f5b97f4d268559d18cfc1d1b5c
+
+
+
+root@controller:~# keystone tenant-list
++----------------------------------+----------+---------+
+|                id                |   name   | enabled |
++----------------------------------+----------+---------+
+| 898d6c8076bf445ea32e2ab881a6a951 |  admin   |   True  |
+| 8791c6f5b97f4d268559d18cfc1d1b5c | cookbook |   True  |
+| 1f0d5094bf15427f9d4cdfb3bf78fa9a | service  |   True  |
++----------------------------------+----------+---------+
+root@controller:~# glance member-list --tenant-id 8791c6f5b97f4d268559d18cfc1d1b5c
++--------------------------------------+----------------------------------+-----------+
+| Image ID                             | Member ID                        | Can Share |
++--------------------------------------+----------------------------------+-----------+
+| 42efea80-ce86-4a39-b25d-f4c2b2c4c2f5 | 8791c6f5b97f4d268559d18cfc1d1b5c |           |
++--------------------------------------+----------------------------------+-----------+
+
+
+root@controller:~# glance member-list --image-id 42efea80-ce86-4a39-b25d-f4c2b2c4c2f5
++--------------------------------------+----------------------------------+-----------+
+| Image ID                             | Member ID                        | Can Share |
++--------------------------------------+----------------------------------+-----------+
+| 42efea80-ce86-4a39-b25d-f4c2b2c4c2f5 | 8791c6f5b97f4d268559d18cfc1d1b5c |           |
++--------------------------------------+----------------------------------+-----------+
+root@controller:~# glance member-list --tenant-id 8791c6f5b97f4d268559d18cfc1d1b5c
++--------------------------------------+----------------------------------+-----------+
+| Image ID                             | Member ID                        | Can Share |
++--------------------------------------+----------------------------------+-----------+
+| 42efea80-ce86-4a39-b25d-f4c2b2c4c2f5 | 8791c6f5b97f4d268559d18cfc1d1b5c |           |
+
+
 
 
 
